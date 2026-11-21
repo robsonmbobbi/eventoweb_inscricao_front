@@ -1,7 +1,15 @@
 import { IMaskInput } from 'react-imask'
 
-interface MaskedInputProps {
+/** Uma das opções de máscara dinâmica; o imask escolhe a que aceita a entrada digitada. */
+export interface MaskOption {
   mask: string
+  definitions?: Record<string, RegExp>
+}
+
+interface MaskedInputProps {
+  mask: string | MaskOption[]
+  /** Transforma cada caractere antes de aplicar a máscara (ex.: maiúsculas). */
+  prepareChar?: (value: string) => string
   value: string
   onChange: (unmaskedValue: string) => void
   onBlur?: () => void
@@ -15,6 +23,7 @@ interface MaskedInputProps {
 /** Input com máscara (CPF, celular) que expõe o valor sem formatação via onChange, para uso com react-hook-form Controller. */
 export function MaskedInput({
   mask,
+  prepareChar,
   value,
   onChange,
   onBlur,
@@ -26,7 +35,9 @@ export function MaskedInput({
 }: MaskedInputProps) {
   return (
     <IMaskInput
-      mask={mask}
+      // Os tipos do react-imask não aceitam a união string | array; em runtime ambos são suportados (máscara dinâmica).
+      mask={mask as string}
+      prepareChar={prepareChar}
       unmask
       value={value}
       onAccept={(unmaskedValue: string) => onChange(unmaskedValue)}

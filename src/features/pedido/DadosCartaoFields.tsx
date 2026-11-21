@@ -1,11 +1,17 @@
 import { CheckboxTile } from '../../components/ui/CheckboxTile'
 import { FormField } from '../../components/ui/FormField'
 import { Input } from '../../components/ui/Input'
-import { MaskedInput } from '../../components/ui/MaskedInput'
+import { MaskedInput, type MaskOption } from '../../components/ui/MaskedInput'
 import { Select } from '../../components/ui/Select'
 import { formatCurrency } from '../../lib/currency'
 import type { DTOFormaPagamento } from '../../types/dtos'
 import type { DadosCartaoForm } from './dadosCartao'
+
+/** CPF numérico ou CNPJ alfanumérico (12 caracteres A-Z/0-9 + 2 dígitos verificadores). */
+const MASCARA_CPF_CNPJ: MaskOption[] = [
+  { mask: '000.000.000-00' },
+  { mask: 'SS.SSS.SSS/SSSS-00', definitions: { S: /[A-Z0-9]/ } },
+]
 
 interface DadosCartaoFieldsProps {
   forma: DTOFormaPagamento
@@ -97,10 +103,11 @@ export function DadosCartaoFields({
           </FormField>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <FormField label="CPF ou CNPJ do titular" required>
-              <Input
-                inputMode="numeric"
+              <MaskedInput
+                mask={MASCARA_CPF_CNPJ}
+                prepareChar={(s) => s.toUpperCase()}
                 value={value.cpfOuCnpjTitular}
-                onChange={(e) => onChange({ cpfOuCnpjTitular: e.target.value })}
+                onChange={(cpfOuCnpjTitular) => onChange({ cpfOuCnpjTitular })}
               />
             </FormField>
             <FormField label="Telefone do titular" required>

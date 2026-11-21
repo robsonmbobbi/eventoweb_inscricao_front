@@ -1,4 +1,5 @@
 import { isValidCardNumber, isValidCvv, isValidExpiry } from '../../lib/cartao'
+import { isValidCnpj, normalizarCpfCnpj } from '../../lib/cnpj'
 import { isValidCpf, onlyDigits } from '../../lib/cpf'
 import type { DTODadosCartaoPedido } from '../../types/dtos'
 
@@ -52,8 +53,10 @@ export function validarDadosCartao(form: DadosCartaoForm): string | null {
   if (!form.titularEhPagador) {
     if (!form.nomeTitular.trim() || !form.emailTitular.trim() || !form.telefoneTitular)
       return 'Preencha os dados do titular do cartão.'
-    const documento = onlyDigits(form.cpfOuCnpjTitular)
-    if (!(documento.length === 14 || isValidCpf(documento)))
+    const documento = normalizarCpfCnpj(form.cpfOuCnpjTitular)
+    const documentoValido =
+      documento.length === 11 ? isValidCpf(documento) : isValidCnpj(documento)
+    if (!documentoValido)
       return 'CPF ou CNPJ do titular inválido.'
   }
 
@@ -80,7 +83,7 @@ export function montarDadosCartao(form: DadosCartaoForm, pagador: Pagador): DTOD
     codigoSeguranca: onlyDigits(form.codigoSeguranca),
     nomeTitular: titular.nome.trim(),
     emailTitular: titular.email.trim(),
-    cpfOuCnpjTitular: onlyDigits(titular.documento),
+    cpfOuCnpjTitular: normalizarCpfCnpj(titular.documento),
     cepTitular: onlyDigits(form.cepTitular),
     numeroEnderecoTitular: form.numeroEnderecoTitular.trim(),
     complementoEnderecoTitular: form.complementoEnderecoTitular.trim() || null,
